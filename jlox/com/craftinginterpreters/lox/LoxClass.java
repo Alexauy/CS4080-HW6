@@ -52,6 +52,19 @@ class LoxClass extends LoxInstance implements LoxCallable {
   }
 //< lox-class-find-method
 
+  java.util.List<LoxFunction> findMethodChain(String name){
+      java.util.ArrayList<LoxFunction> chain = new java.util.ArrayList<>();
+
+      if (superclass != null) {
+          chain.addAll(superclass.findMethodChain(name));
+      }
+
+      LoxFunction here = methods.get(name);
+      if (here != null) chain.add(here);
+
+      return chain;
+  }
+
   @Override
   public String toString() {
     return name;

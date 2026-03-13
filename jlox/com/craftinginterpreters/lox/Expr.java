@@ -17,9 +17,24 @@ abstract class Expr {
     R visitThisExpr(This expr);
     R visitUnaryExpr(Unary expr);
     R visitVariableExpr(Variable expr);
+    R visitInnerExpr(Inner expr);
   }
 
   // Nested Expr classes here...
+
+  static class Inner extends Expr{
+      public final Token keyword;
+
+      public Inner(Token keyword){
+          this.keyword = keyword;
+      }
+
+      @Override
+      <R> R accept(Visitor<R> visitor){
+          return visitor.visitInnerExpr(this);
+      }
+  }
+
 //> expr-assign
   static class Assign extends Expr {
     Assign(Token name, Expr value) {

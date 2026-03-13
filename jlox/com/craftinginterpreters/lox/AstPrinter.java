@@ -59,6 +59,11 @@ class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
 //> Statements and State omit
 
   @Override
+  public String visitInnerExpr(Expr.Inner expr){
+      return parenthesize("inner");
+  }
+
+  @Override
   public String visitExpressionStmt(Stmt.Expression stmt) {
     return parenthesize(";", stmt.expression);
   }

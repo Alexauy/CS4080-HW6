@@ -21,13 +21,11 @@ class LoxInstance {
     }
 
 //> lox-instance-get-method
-    LoxFunction method = klass.findMethod(name.lexeme);
-/* Classes lox-instance-get-method < Classes lox-instance-bind-method
-    if (method != null) return method;
-*/
-//> lox-instance-bind-method
-    if (method != null) return method.bind(this);
-//< lox-instance-bind-method
+
+    java.util.List<LoxFunction> chain = klass.findMethodChain(name.lexeme);
+    if(!chain.isEmpty()){
+        return new LoxMethodChain(chain, this, 0);
+    }
 
 //< lox-instance-get-method
     throw new RuntimeError(name, // [hidden]

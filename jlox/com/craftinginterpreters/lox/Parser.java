@@ -502,6 +502,8 @@ class Parser {
 
     if (match(THIS)) return new Expr.This(previous());
 //< Classes parse-this
+
+    if(match(INNER)) return new Expr.Inner(previous());
 //> Statements and State parse-identifier
 
     if (match(IDENTIFIER)) {

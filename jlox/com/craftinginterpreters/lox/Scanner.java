@@ -32,6 +32,7 @@ class Scanner {
     keywords.put("while",  WHILE);
     keywords.put("trait", TRAIT);
     keywords.put("with", WITH);
+    keywords.put("inner", INNER);
   }
 //< keyword-map
   private final String source;

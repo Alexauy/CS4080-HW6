@@ -166,6 +166,12 @@ class Resolver implements Expr.Visitor<Void>, Stmt.Visitor<Void> {
     return null;
   }
 //< Classes resolver-visit-class
+
+  @Override
+  public Void visitInnerExpr(Expr.Inner expr){
+      return null;
+  }
+
 //> visit-expression-stmt
   @Override
   public Void visitExpressionStmt(Stmt.Expression stmt) {

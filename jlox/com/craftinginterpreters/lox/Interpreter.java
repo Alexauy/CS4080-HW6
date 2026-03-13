@@ -31,7 +31,11 @@ class Interpreter implements Expr.Visitor<Object>,
 //> Resolving and Binding locals-field
   private final Map<Expr, Integer> locals = new HashMap<>();
 //< Resolving and Binding locals-field
+  private final java.util.Deque<LoxCallable> innerStack = new java.util.ArrayDeque<>();
 //> Statements and State environment-field
+
+    void pushInner(LoxCallable inner){ innerStack.push(inner); }
+    void popInner(){ innerStack.pop(); }
 
 //< Statements and State environment-field
 //> Functions interpreter-constructor
@@ -103,6 +107,20 @@ class Interpreter implements Expr.Visitor<Object>,
     }
   }
 //< Statements and State execute-block
+  @Override
+  public Object visitInnerExpr(Expr.Inner expr){
+      if(innerStack.isEmpty()){
+          return new LoxCallable(){
+              @Override public int arity() {return 0;}
+              @Override public Object call(Interpreter interpreter, java.util.List<Object> arguments){
+                  return null;
+              }
+              @Override public String toString() { return "<inner-noop>"; }
+          };
+      }
+      return innerStack.peek();
+  }
+
 //> Statements and State visit-block
   @Override
   public Void visitBlockStmt(Stmt.Block stmt) {
