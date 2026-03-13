@@ -1,15 +1,10 @@
-class Doughnut {
-  cook() {
-    print "Fry until golden brown.";
-    inner();
-    print "Place in a nice box.";
-  }
-}
+var array = Array(3);
 
-class BostonCream < Doughnut {
-  cook() {
-    print "Pipe full of custard and coat with chocolate.";
-  }
-}
+// "length" returns the number of elements.
+print array.length; // "3".
 
-BostonCream().cook();
+// "set" sets the element at the given index to the given value.
+array.set(1, "new");
+
+// "get" returns the element at a given index.
+print array.get(1); // "new".
