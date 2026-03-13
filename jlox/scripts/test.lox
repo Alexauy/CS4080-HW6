@@ -1,12 +1,30 @@
-class Circle {
-  init(radius) {
-    this.radius = radius;
-  }
-
-  area {
-    return 3.141592653 * this.radius * this.radius;
+trait A {
+  a() {
+    print "a";
   }
 }
 
-var circle = Circle(4);
-print circle.area; // Prints roughly "50.2655".
+trait B1 {
+  b1() {
+    print "b1";
+  }
+}
+
+trait B2 {
+  b2() {
+    print "b2";
+  }
+}
+
+trait B with B1, B2 {
+  b() {
+    this.b1();
+    this.b2();
+  }
+}
+
+class C with A, B {}
+
+var c = C();
+c.a();
+c.b();

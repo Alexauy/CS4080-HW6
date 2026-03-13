@@ -42,7 +42,8 @@ class Resolver implements Expr.Visitor<Void>, Stmt.Visitor<Void> {
  */
 //> Inheritance class-type-subclass
     CLASS,
-    SUBCLASS
+    SUBCLASS,
+    TRAIT
 //< Inheritance class-type-subclass
   }
 
@@ -56,6 +57,32 @@ class Resolver implements Expr.Visitor<Void>, Stmt.Visitor<Void> {
     }
   }
 //< resolve-statements
+
+  @Override
+  public Void visitTraitStmt(Stmt.Trait stmt){
+      declare(stmt.name);
+      define(stmt.name);
+      ClassType enclosingClass = currentClass;
+      currentClass = ClassType.TRAIT;
+
+      for (Expr trait : stmt.traits) {
+          resolve(trait);
+      }
+
+      beginScope();
+      scopes.peek().put("this", true);
+
+      for (Stmt.Function method : stmt.methods) {
+          FunctionType declaration = FunctionType.METHOD;
+          resolveFunction(method, declaration);
+      }
+
+      endScope();
+
+      currentClass = enclosingClass;
+      return null;
+  }
+
 //> visit-block-stmt
   @Override
   public Void visitBlockStmt(Stmt.Block stmt) {
@@ -290,7 +317,9 @@ class Resolver implements Expr.Visitor<Void>, Stmt.Visitor<Void> {
     if (currentClass == ClassType.NONE) {
       Lox.error(expr.keyword,
           "Can't use 'super' outside of a class.");
-    } else if (currentClass != ClassType.SUBCLASS) {
+    } else if (currentClass == ClassType.TRAIT){
+        Lox.error(expr.keyword, "Can't use 'super' in a trait.");
+    }else if (currentClass != ClassType.SUBCLASS) {
       Lox.error(expr.keyword,
           "Can't use 'super' in a class with no superclass.");
     }

@@ -63,6 +63,12 @@ class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
     return parenthesize(";", stmt.expression);
   }
 //< Statements and State omit
+
+  @Override
+  public String visitTraitStmt(Stmt.Trait stmt) {
+      return "(trait " + stmt.name.lexeme + ")";
+  }
+
 //> Functions omit
 
   @Override

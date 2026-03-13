@@ -67,6 +67,8 @@ class Parser {
 //< Functions match-fun
       if (match(VAR)) return varDeclaration();
 
+      if (match(TRAIT)) return traitDeclaration();
+
       return statement();
     } catch (ParseError error) {
       synchronize();
@@ -85,6 +87,8 @@ class Parser {
       superclass = new Expr.Variable(previous());
     }
 
+    List<Expr> traits = withClause();
+
 //< Inheritance parse-superclass
     consume(LEFT_BRACE, "Expect '{' before class body.");
 
@@ -102,10 +106,27 @@ class Parser {
     return new Stmt.Class(name, methods);
 */
 //> Inheritance construct-class-ast
-    return new Stmt.Class(name, superclass, methods, classMethods);
+    return new Stmt.Class(name, superclass, traits, methods, classMethods);
 //< Inheritance construct-class-ast
   }
 //< Classes parse-class-declaration
+
+   private Stmt traitDeclaration(){
+      Token name = consume(IDENTIFIER, "Expect trait name.");
+
+      List<Expr> traits = withClause();
+
+      consume(LEFT_BRACE, "Expect '{' before trait body.");
+
+       List<Stmt.Function> methods = new ArrayList<>();
+       while (!check(RIGHT_BRACE) && !isAtEnd()) {
+           methods.add(function("method"));
+       }
+
+       consume(RIGHT_BRACE, "Expect '}' after trait body.");
+
+       return new Stmt.Trait(name, traits, methods);
+   }
 //> Statements and State parse-statement
   private Stmt statement() {
 //> Control Flow match-for
@@ -511,6 +532,19 @@ class Parser {
     return false;
   }
 //< match
+
+  private List<Expr> withClause(){
+      List<Expr> traits = new ArrayList<>();
+      if(match(WITH)){
+          do{
+              consume(IDENTIFIER, "Expect trait name.");
+              traits.add(new Expr.Variable(previous()));
+          }while(match(COMMA));
+      }
+
+      return traits;
+  }
+
 //> consume
   private Token consume(TokenType type, String message) {
     if (check(type)) return advance();
